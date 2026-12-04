@@ -131,6 +131,7 @@ model Citizen {
   village   Village?    @relation(fields: [villageId], references: [id])
   familyCard FamilyCard? @relation(fields: [familyCardId], references: [id])
   letters Letter[]
+  complaints Complaint[]
 
   @@index([nik])
   @@map("citizens")
@@ -196,6 +197,7 @@ model Complaint {
   deletedAt      DateTime?
 
   citizen   Citizen? @relation(fields: [citizenId], references: [id])
+  village   Village? @relation(fields: [villageId], references: [id])
   submitter User     @relation("ComplaintSubmitter", fields: [submittedBy], references: [id])
   resolver  User?    @relation("ComplaintResolver", fields: [resolvedBy], references: [id])
 
@@ -239,6 +241,8 @@ model Asset {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   deletedAt DateTime?
+
+  village Village? @relation(fields: [villageId], references: [id])
 
   @@index([villageId])
   @@map("assets")

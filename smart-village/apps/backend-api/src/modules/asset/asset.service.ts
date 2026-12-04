@@ -10,7 +10,7 @@ export enum AssetCondition {
 
 @Injectable()
 export class AssetService {
-  async create(data: { villageId: string; code: string; name: string; category: string; condition?: string }) {
+  async create(data: { villageId: string; code: string; name: string; category: string; condition: string }) {
     const existing = await prisma.asset.findFirst({
       where: { code: data.code, deletedAt: null },
     });

@@ -85,6 +85,22 @@ npm install
 npm run dev
 npm run build
 npm run lint
+npm test
+```
+
+### Backend (apps/backend-api)
+```bash
+npm run build       # NestJS production build
+npm run test        # Jest unit tests
+npm run db:generate # Prisma generate
+npm run db:push     # Prisma db push
+npm run db:seed     # Seed database
+```
+
+### Frontend (apps/web-admin)
+```bash
+npm run dev         # Next.js dev server
+npm run build       # Next.js production build
 ```
 
 ## Roadmap MVP (6 Sprint)
@@ -167,21 +183,75 @@ apps/web-admin/
 │   └── (dashboard)/
 │       ├── dashboard/page.tsx
 │       ├── citizens/page.tsx
-│       └── letters/page.tsx
+│       ├── letters/page.tsx
+│       ├── complaints/page.tsx
+│       └── assets/page.tsx
 ├── components/
 │   └── ui/
 │       ├── badge.tsx
 │       ├── button.tsx
 │       ├── card.tsx
 │       └── input.tsx
-└── lib/
-    ├── api-client.ts
-    ├── actions/
-    │   └── auth.ts
-    └── utils.ts
+├── lib/
+│   ├── api-client.ts
+│   ├── actions/
+│   │   └── auth.ts
+│   └── utils.ts
 ```
 
 Run frontend: `npm run dev` (di `apps/web-admin`)
+
+## Testing
+
+Backend unit tests cover all 8 service modules:
+
+| Module | Test File | Tests |
+|--------|-----------|-------|
+| Auth | `src/modules/auth/__tests__/auth.service.spec.ts` | validateUser, login, refreshToken, logout |
+| User | `src/modules/user/__tests__/user.service.spec.ts` | findAll, findOne, create, update, remove |
+| Citizen | `src/modules/citizen/citizen.service.spec.ts` | create, findAll, findOne, findByNIK, update, remove, getStats |
+| Family Card | `src/modules/family-card/family-card.service.spec.ts` | findAll, findOne, findByNKK, create, update, remove |
+| Letter | `src/modules/letter/letter.service.spec.ts` | create, findAll, findOne, updateStatus, getLetterTypes |
+| Complaint | `src/modules/complaint/complaint.service.spec.ts` | create, findAll, findOne, updateStatus, remove |
+| Dashboard | `src/modules/dashboard/dashboard.service.spec.ts` | getOverview, getStats |
+| Asset | `src/modules/asset/asset.service.spec.ts` | create, findAll, findOne, update, remove |
+
+Run tests: `npm test` (from `apps/backend-api`)
+
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
+
+### Code Standards
+- TypeScript strict mode enabled
+- ESLint + Prettier for code formatting
+- NestJS modular architecture for backend
+- Next.js App Router for frontend
+- Prisma for database ORM
+- JWT authentication with refresh tokens
+- Argon2 for password hashing
+
+## Environment Variables
+
+### Backend (.env)
+| Variable | Description | Required |
+|----------|-------------|----------|
+| `DATABASE_URL` | PostgreSQL connection string | Yes |
+| `JWT_SECRET` | Access token signing secret (min 32 chars) | Yes |
+| `JWT_REFRESH_SECRET` | Refresh token signing secret (min 32 chars) | Yes |
+| `JWT_REFRESH_EXPIRES_IN` | Refresh token expiry (default: 7d) | No |
+| `CORS_ORIGINS` | Allowed CORS origins | Yes |
+| `NODE_ENV` | Environment (development/production) | No |
+
+### Frontend (.env.local)
+| Variable | Description |
+|----------|-------------|
+| `NEXT_PUBLIC_API_URL` | Backend API base URL |
+
 
 ## Docker Deployment
 

@@ -17,14 +17,15 @@ export async function login(formData: FormData) {
     if (response.data.success) {
       const accessToken = response.data.data.accessToken;
       const refreshToken = response.data.data.refreshToken;
-      
-      cookies().set('accessToken', accessToken, {
+
+      const cookieStore = await cookies();
+      cookieStore.set('accessToken', accessToken, {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
         maxAge: 60 * 15,
         path: '/',
       });
-      cookies().set('refreshToken', refreshToken, {
+      cookieStore.set('refreshToken', refreshToken, {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
         maxAge: 60 * 60 * 24 * 7,
@@ -39,7 +40,8 @@ export async function login(formData: FormData) {
 }
 
 export async function logout() {
-  cookies().delete('accessToken');
-  cookies().delete('refreshToken');
+  const cookieStore = await cookies();
+  cookieStore.delete('accessToken');
+  cookieStore.delete('refreshToken');
   redirect('/login');
 }

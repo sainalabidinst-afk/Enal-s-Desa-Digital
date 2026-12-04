@@ -68,7 +68,7 @@ export default async function ComplaintsPage() {
       </div>
 
       {apiError && (
-        <Card variant="destructive">
+        <Card className="border-destructive">
           <CardHeader>
             <CardTitle>Koneksi ke server gagal</CardTitle>
           </CardHeader>

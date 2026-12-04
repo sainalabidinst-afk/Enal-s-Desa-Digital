@@ -70,7 +70,7 @@ export default async function LettersPage() {
       </div>
 
       {apiError && (
-        <Card variant="destructive">
+        <Card className="border-destructive">
           <CardHeader>
             <CardTitle>Koneksi ke server gagal</CardTitle>
           </CardHeader>

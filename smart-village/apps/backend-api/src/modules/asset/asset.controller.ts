@@ -12,7 +12,7 @@ export class AssetController {
 
   @Post()
   @ApiOperation({ summary: 'Create new asset' })
-  create(@Body() body: { villageId: string; code: string; name: string; category: string; condition?: string }) {
+  create(@Body() body: { villageId: string; code: string; name: string; category: string; condition: string }) {
     return this.assetService.create(body);
   }
 
