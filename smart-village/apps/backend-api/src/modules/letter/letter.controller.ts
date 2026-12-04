@@ -52,7 +52,7 @@ export class LetterController {
     if (body.status) {
       return this.letterService.updateStatus(id, body.status as any, req.user.id);
     }
-    return this.letterService.update(id, body, req.user.id);
+    return this.letterService.update(id, body);
   }
 
   @Delete(':id')
