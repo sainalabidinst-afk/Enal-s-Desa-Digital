@@ -53,7 +53,7 @@ export class LetterService {
     const limit = params.limit || 10;
     const skip = (page - 1) * limit;
 
-    const where: any = { deletedAt: null };
+    const where: Record<string, unknown> = { deletedAt: null };
 
     if (params.search) {
       where.OR = [
@@ -127,7 +127,7 @@ export class LetterService {
     };
   }
 
-  async update(id: string, data: { subject?: string; content?: string }, userId: string) {
+  async update(id: string, data: { subject?: string; content?: string }) {
     const letter = await prisma.letter.findFirst({ where: { id, deletedAt: null } });
 
     if (!letter) {

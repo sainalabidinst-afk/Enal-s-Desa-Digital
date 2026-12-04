@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { NotFoundException, ConflictException } from '@nestjs/common';
+import { NotFoundException } from '@nestjs/common';
 import { UserService } from '../user.service';
 import { PrismaClient } from '@prisma/client';
 const prisma = new PrismaClient() as any;

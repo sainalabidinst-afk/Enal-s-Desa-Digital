@@ -1,4 +1,4 @@
-import { IsString, IsOptional, IsEnum, IsUUID } from 'class-validator';
+import { IsString, IsOptional, IsEnum } from 'class-validator';
 import { LetterStatus } from '../../../shared/enums/letter.enum';
 
 export class UpdateLetterDto {
