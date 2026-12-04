@@ -1,3 +1,4 @@
+import { apiClient } from '@/lib/api-client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -19,6 +20,14 @@ interface Letter {
   createdAt: string;
 }
 
+interface LettersResponse {
+  data: Letter[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
 const statusColors: Record<string, string> = {
   PENDING: 'bg-yellow-100 text-yellow-800',
   IN_REVIEW: 'bg-blue-100 text-blue-800',
@@ -28,21 +37,23 @@ const statusColors: Record<string, string> = {
   CANCELLED: 'bg-gray-100 text-gray-800',
 };
 
+async function getLetters(): Promise<LettersResponse> {
+  const response = await apiClient.get<LettersResponse>('/letters?limit=10');
+  return response.data;
+}
+
 export default async function LettersPage() {
-  const letters: Letter[] = Array.from({ length: 10 }, (_, i) => ({
-    id: `letter-${i}`,
-    letterNumber: `${String(i + 1).padStart(4, '0')}/2026`,
-    subject: `Surat ${i + 1}`,
-    status: ['PENDING', 'APPROVED', 'SIGNED'][i % 3] as any,
-    citizen: {
-      name: `Warga ${i + 1}`,
-      nik: `320101${String(i).padStart(6, '0')}0001`,
-    },
-    letterType: {
-      name: 'Surat Keterangan Domisili',
-    },
-    createdAt: new Date().toISOString(),
-  }));
+  let letters: Letter[] = [];
+  let total = 0;
+  let apiError = false;
+
+  try {
+    const result = await getLetters();
+    letters = result.data;
+    total = result.total;
+  } catch {
+    apiError = true;
+  }
 
   return (
     <div className="space-y-6">
@@ -58,9 +69,20 @@ export default async function LettersPage() {
         </Button>
       </div>
 
+      {apiError && (
+        <Card variant="destructive">
+          <CardHeader>
+            <CardTitle>Koneksi ke server gagal</CardTitle>
+          </CardHeader>
+          <CardContent>
+            Pastikan backend API berjalan di http://localhost:3001
+          </CardContent>
+        </Card>
+      )}
+
       <div className="space-y-4">
         <Input placeholder="Cari nomor surat atau pemohon..." className="max-w-sm" />
-        
+
         <Card>
           <CardHeader>
             <CardTitle>Daftar Surat</CardTitle>
@@ -102,6 +124,12 @@ export default async function LettersPage() {
             </div>
           </CardContent>
         </Card>
+
+        {total === 0 && !apiError && (
+          <div className="text-center py-8 text-muted-foreground">
+            Belum ada data surat.
+          </div>
+        )}
       </div>
     </div>
   );

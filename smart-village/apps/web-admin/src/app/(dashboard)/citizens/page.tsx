@@ -1,3 +1,4 @@
+import { apiClient } from '@/lib/api-client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -15,26 +16,35 @@ interface Citizen {
   isAlive: boolean;
 }
 
-async function getCitizens(page = 1): Promise<{ data: Citizen[]; total: number; totalPages: number }> {
-  // Mock data - replace with actual API call
-  return {
-    data: Array.from({ length: 10 }, (_, i) => ({
-      id: `citizen-${i}`,
-      nik: `320101${String(i).padStart(6, '0')}0001`,
-      name: `Warga ${i + 1}`,
-      gender: i % 2 === 0 ? 'LAKI_LAKI' : 'PEREMPUAN',
-      address: `Jl. Desa No. ${i + 1}`,
-      rt: '001',
-      rw: '001',
-      isAlive: true,
-    })),
-    total: 100,
-    totalPages: 10,
-  };
+interface CitizensResponse {
+  data: Citizen[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+async function getCitizens(page = 1): Promise<CitizensResponse> {
+  const response = await apiClient.get<CitizensResponse>(`/citizens?page=${page}&limit=10`);
+  return response.data;
 }
 
 export default async function CitizensPage() {
-  const { data: citizens } = await getCitizens();
+  let citizens: Citizen[] = [];
+  let total = 0;
+  let totalPages = 0;
+  let page = 1;
+  let apiError = false;
+
+  try {
+    const result = await getCitizens();
+    citizens = result.data;
+    total = result.total;
+    totalPages = result.totalPages;
+    page = result.page;
+  } catch {
+    apiError = true;
+  }
 
   return (
     <div className="space-y-6">
@@ -50,9 +60,20 @@ export default async function CitizensPage() {
         </Button>
       </div>
 
+      {apiError && (
+        <Card variant="destructive">
+          <CardHeader>
+            <CardTitle>Koneksi ke server gagal</CardTitle>
+          </CardHeader>
+          <CardContent>
+            Pastikan backend API berjalan di http://localhost:3001
+          </CardContent>
+        </Card>
+      )}
+
       <div className="space-y-4">
         <Input placeholder="Cari nama atau NIK..." className="max-w-sm" />
-        
+
         <Card>
           <CardHeader>
             <CardTitle>Daftar Penduduk</CardTitle>
@@ -96,6 +117,12 @@ export default async function CitizensPage() {
             </div>
           </CardContent>
         </Card>
+
+        {total > 0 && (
+          <p className="text-sm text-muted-foreground">
+            Menampilkan {citizens.length} dari {total} penduduk
+          </p>
+        )}
       </div>
     </div>
   );
